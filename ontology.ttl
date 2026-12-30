@@ -1,0 +1,32 @@
+@prefix : <http://example.org/counsel#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+:StudentConcern a owl:Class . :SupportResource a owl:Class .
+:AcademicConcern a owl:Class ; rdfs:subClassOf :StudentConcern .
+:WellbeingConcern a owl:Class ; rdfs:subClassOf :StudentConcern .
+:CrisisConcern a owl:Class ; rdfs:subClassOf :WellbeingConcern .
+:GuidanceDocument a owl:Class ; rdfs:subClassOf :SupportResource .
+:ReferralService a owl:Class ; rdfs:subClassOf :SupportResource .
+:Student a owl:Class .
+:hasConcern a owl:ObjectProperty ; rdfs:domain :Student ; rdfs:range :StudentConcern .
+:supportedBy a owl:ObjectProperty ; rdfs:domain :StudentConcern ; rdfs:range :SupportResource .
+:recommendsResource a owl:ObjectProperty ; rdfs:subPropertyOf :supportedBy .
+:requiresReferral a owl:ObjectProperty ; rdfs:domain :StudentConcern ; rdfs:range :ReferralService .
+:keyword a owl:DatatypeProperty . :sourceFile a owl:DatatypeProperty . :eligibility a owl:DatatypeProperty .
+
+:AcademicDoc a :GuidanceDocument ; rdfs:label "Academic guide" ; rdfs:comment "Study planning and progress" ; :sourceFile "academic.md" ; :eligibility "All undergraduates" .
+:ExamDoc a :GuidanceDocument ; rdfs:label "Exam and time guide" ; rdfs:comment "Exam stress and time" ; :sourceFile "exams_time.md" ; :eligibility "All undergraduates" .
+:WellbeingDoc a :GuidanceDocument ; rdfs:label "Wellbeing guide" ; rdfs:comment "Adjustment and money" ; :sourceFile "wellbeing.md" ; :eligibility "All undergraduates" .
+:SupportDoc a :GuidanceDocument ; rdfs:label "Support services" ; rdfs:comment "Services and urgent help" ; :sourceFile "support.md" ; :eligibility "All undergraduates" .
+:Counsellor a :ReferralService ; rdfs:label "University counsellor" .
+:Advisor a :ReferralService ; rdfs:label "Academic advisor" .
+:Helpline a :ReferralService ; rdfs:label "National Mental Health Helpline 1926" .
+
+:StudyDifficulty a :AcademicConcern ; rdfs:label "study difficulty" ; :keyword "study","fail","module","gpa","assignment","behind" ; :recommendsResource :AcademicDoc ; :supportedBy :Advisor .
+:ExamStress a :AcademicConcern, :WellbeingConcern ; rdfs:label "exam stress" ; :keyword "exam","stress","anxious","nervous" ; :recommendsResource :ExamDoc ; :supportedBy :Counsellor .
+:TimeManagement a :AcademicConcern ; rdfs:label "time management" ; :keyword "time","deadline","schedule","procrastinat" ; :recommendsResource :ExamDoc .
+:Adjustment a :WellbeingConcern ; rdfs:label "adjustment" ; :keyword "lonely","homesick","friends","adjust" ; :recommendsResource :WellbeingDoc ; :supportedBy :Counsellor .
+:Financial a :StudentConcern ; rdfs:label "financial concern" ; :keyword "money","fees","financial","bursary","scholarship" ; :recommendsResource :WellbeingDoc .
+:ServiceQuery a :StudentConcern ; rdfs:label "support services" ; :keyword "counsel","advisor","support service" ; :recommendsResource :SupportDoc .
+:SelfHarmRisk a :CrisisConcern ; rdfs:label "crisis" ; :keyword "suicid","kill myself","end my life","self harm","self-harm","hurt myself","want to die" ; :recommendsResource :SupportDoc ; :requiresReferral :Helpline .

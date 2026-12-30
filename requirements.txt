@@ -1,0 +1,5 @@
+ollama
+rdflib
+numpy
+streamlit
+reportlab
