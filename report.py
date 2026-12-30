@@ -3,7 +3,7 @@ from reportlab.platypus import *
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 from xml.sax.saxutils import escape
-NAME, INDEX, REPO = "YOUR FULL NAME", "D/BCE/24/0013", "PASTE-YOUR-GITHUB-URL"
+NAME, INDEX, REPO = "SADEEP WITHANA", "D/BCE/24/0013", "https://github.com/sadeepvithana/counselling-chatbot"
 assert "YOUR" not in NAME and REPO.startswith("http"), "Set NAME and REPO in report.py"
 R = json.load(open("results.json"))
 S = getSampleStyleSheet(); story = []
