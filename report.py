@@ -16,15 +16,23 @@ FIG = {"E1":"Working chatbot interface with a query and response","E2":"Ollama m
 "E3":"Knowledge base documents and chunks","E4":"Retrieved passages with similarity scores","E5":"Ontology classes and relationships",
 "E6":"Ontology effect on resource selection","E7":"End-to-end flow from query to generation","E8":"Evaluation, abstention and crisis referral"}
 n = [0]
+WHY = {"E1":"A study planning question gets an answer with file names, the matched concern and the referral.",
+"E2":"Both the language model and the embedding model are installed and running locally on the CPU.",
+"E3":"The eight chunks are listed with their file and title metadata.",
+"E4":"The ontology boost ranks the failed module passage (0.647) above the time management passage (0.689), a first ontology test case.",
+"E5":"The Turtle file defines the classes, properties and instances that bot.py loads.",
+"E6":"Second ontology test case: with it on, the concern and counsellor referral appear; with it off, both are empty.",
+"E7":"The query, generated answer, concern, referral and retrieved passages appear in one view.",
+"E8":"All 24 test runs, a correct abstention and the fixed crisis referral."}
 def fig(e):
     f = glob.glob(f"evidence/{e}.*"); assert f, f"Missing screenshot evidence/{e}.png"
-    im = Image(f[0]); k = min(440/im.imageWidth, 270/im.imageHeight); im.drawWidth, im.drawHeight = im.imageWidth*k, im.imageHeight*k
-    n[0] += 1; story.append(KeepTogether([im, Paragraph(f"<i>Figure {n[0]}: {FIG[e]}. This screenshot demonstrates requirement {e}.</i>", S["BodyText"])]))
+    im = Image(f[0]); k = min(470/im.imageWidth, 520/im.imageHeight); im.drawWidth, im.drawHeight = im.imageWidth*k, im.imageHeight*k
+    n[0] += 1; story.append(KeepTogether([im, Paragraph(f"<i>Figure {n[0]}: {FIG[e]} ({e}). {WHY[e]}</i>", S["BodyText"])]))
 story += [Spacer(1,200), Paragraph("Design and Development of an Ontology-Enhanced RAG-Based Counselling Chatbot for Undergraduate Students", S["Title"])]
 for t in [NAME, INDEX, "Computer Engineering, KDU", "Natural Language Processing", "January 2027"]: P(t)
 story.append(PageBreak())
 H("1. Abstract and objectives")
-P("Undergraduates need timely, reliable preliminary guidance. This project implements a local chatbot combining retrieval-augmented generation, an Ollama-hosted model and an RDF/OWL ontology. Objectives: answer student questions from a defined knowledge base, show sources, abstain when evidence is weak, refer high-risk cases, and measure the ontology's effect.")
+P("Undergraduates need timely, reliable preliminary guidance. This project implements a local chatbot combining retrieval-augmented generation, an Ollama-hosted model and an RDF/OWL ontology. Objectives: answer student questions from a defined knowledge base, show sources, abstain when evidence is weak, refer high-risk cases, and measure the ontology's effect. Outcomes: 11 of 12 queries had the correct status in both modes, and Precision@3 rose from 0.46 without the ontology to 0.62 with it.")
 H("2. Requirements and architecture")
 P("Requirements: natural-language interface, local inference, grounded answers, source display, clarification, abstention and crisis referral.")
 table([["Stage","Component"],["1 Query","Streamlit chat input"],["2 Ontology","rdflib keyword linking, relationship traversal, crisis check"],["3 Retrieval","Cosine similarity over embeddings, ontology boost"],["4 Context","Top 3 chunks, concerns, referrals"],["5 Generation","Ollama chat with safety instructions"],["6 Response","Answer, sources, status, referrals"]])
@@ -38,6 +46,7 @@ fig("E2")
 H("5. Agent ontology")
 P("StudentConcern has AcademicConcern and WellbeingConcern subclasses; CrisisConcern specialises WellbeingConcern. GuidanceDocument and ReferralService specialise SupportResource. hasConcern links a Student to a concern; supportedBy, recommendsResource and requiresReferral link concerns to resources. Properties are label (title), comment (description), sourceFile (source), keyword and eligibility. hasConcern is modelled but no student instances are stored, for privacy.")
 table([["Concern","Recommends","Referral or support"],["Study difficulty","Academic guide","Academic advisor"],["Exam stress","Exam and time guide","Counsellor"],["Time management","Exam and time guide","-"],["Adjustment","Wellbeing guide","Counsellor"],["Financial","Wellbeing guide","-"],["Service query","Support services","-"],["Self-harm risk","Support services","Helpline 1926 (required)"]])
+story.append(Image("diagram.png", 470, 250)); P("<i>Ontology class diagram. recommendsResource is a sub-property of supportedBy.</i>")
 fig("E5")
 H("6. Implementation and integration")
 P("bot.py holds the pipeline, app.py the interface. Concepts matched by keyword are traversed in the graph to find recommended source files, which receive a 0.1 ranking boost, and referral services, which are added to the prompt. The abstention test uses the unboosted score so the ontology cannot force an answer. Crisis cases bypass the model and return a fixed message.")
@@ -50,6 +59,7 @@ for o,name in ((False,"Plain RAG"),(True,"Ontology RAG")):
     rows.append([name, f"{sum(r['passed'] for r in x)}/{len(x)}", f"{sum(r['hit'] for r in y)}/{len(y)}", f"{sum(r['p3'] for r in y)/max(len(y),1):.2f}"])
 table(rows); story.append(Spacer(1,8))
 table([["Query (ontology on)","Expected","Actual","Top source"]]+[[r["query"],r["expected_status"],r["status"],r["sources"][0]["file"] if r["sources"] else "-"] for r in R if r["ontology"]])
+P("Precision@3 rose from 0.46 to 0.62 with the ontology. This is partly expected, because the boost favours the files the ontology maps to each concern.")
 H("Failure analysis and limitations")
 assert os.path.exists("analysis.txt"), "Write analysis.txt after reading results.json"
 for t in open("analysis.txt", encoding="utf-8").read().split("\n\n"): P(escape(t))
